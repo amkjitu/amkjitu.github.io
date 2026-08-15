@@ -188,6 +188,23 @@ ul.pts li b{color:var(--text);font-weight:500}
 .case p b{color:var(--text);font-weight:500}
 .case p:last-child{margin-bottom:0}
 
+/* algorithm block */
+.algo{margin:18px 0 4px;border:1px solid var(--line);border-left:2px solid var(--amber);
+  border-radius:8px;background:var(--panel-2);padding:20px 22px}
+.algo .lab{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:var(--amber);
+  text-transform:uppercase;display:block;margin-bottom:6px}
+.algo .goal{font-size:15px;color:var(--text);margin:0 0 14px}
+.algo ol{list-style:none;counter-reset:step;margin:0;padding:0}
+.algo ol li{counter-increment:step;position:relative;padding-left:30px;margin-bottom:10px;
+  font-size:14.5px;color:var(--muted);line-height:1.6}
+.algo ol li::before{content:counter(step);position:absolute;left:0;top:1px;
+  font-family:var(--f-mono);font-size:11px;color:var(--amber);border:1px solid var(--line);
+  border-radius:4px;width:20px;height:20px;display:grid;place-items:center}
+.algo ol li b{color:var(--text);font-weight:500}
+.algo code{font-family:var(--f-mono);font-size:13px;color:var(--text);
+  background:var(--panel);padding:1px 5px;border-radius:3px;border:1px solid var(--line-soft)}
+.algo .why{margin:14px 0 0;font-size:14px;color:var(--dim);border-top:1px solid var(--line-soft);padding-top:12px}
+
 /* research cards */
 .rgrid{display:grid;gap:14px}
 .rcard{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:22px 24px}
@@ -273,7 +290,7 @@ footer p{margin:0;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
 
 <nav class="nav">
   <div class="wrap">
-    <a class="brand" href="#top">MIHIDABI<b>.</b>KHAN<b>.</b>JITU</a>
+    <a class="brand" href="#top">MIHIDABI KHAN JITU</a>
     <div class="navright">
     <div class="navlinks">
       <a href="#work">Work</a>
@@ -393,18 +410,30 @@ footer p{margin:0;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
 
     <article class="work reveal">
       <div class="work-top">
-        <h3>CodeArena</h3>
+        <h3>JJudge</h3>
         <span class="role">Java · in progress</span>
       </div>
       <p class="kicker">Competitive programming platform · Java 21 · Spring Boot</p>
       <p>The project I'm building to move into Java. Users solve coding problems, get judged verdicts, and receive algorithmically recommended practice — a domain I know from the inside after five years of contests.</p>
+      <div class="algo">
+        <span class="lab">The problem recommendation engine</span>
+        <p class="goal">Given a user, return the <b>N</b> problems they should solve next — hard enough to stretch them, in the topics they're weakest at, in an order their foundations can support.</p>
+        <ol>
+          <li>Build a <b>tag-proficiency vector</b> from solve history, using a smoothed ratio <code>solved / (attempts + k)</code> so a single lucky solve doesn't read as mastery.</li>
+          <li>Cut the candidate pool to unsolved problems inside a <b>rating band</b> around the user — roughly <code>rating−100</code> to <code>rating+200</code>.</li>
+          <li>Score each candidate: <code>w₁·tagWeakness + w₂·ratingFit + w₃·recency − w₄·repetition</code>, where <b>ratingFit peaks at a mild stretch</b> above current rating rather than at parity.</li>
+          <li>Select the top N with a <b>bounded min-heap</b> — <code>O(M log N)</code> instead of sorting the whole pool at <code>O(M log M)</code>. With thousands of problems and N=10, that's the difference between a scan and a sort.</li>
+          <li>Apply a <b>per-tag diversity cap</b> so the list isn't ten variations of one topic.</li>
+          <li>Walk a <b>prerequisite DAG</b> over tags in <b>topological order</b> — arrays → sorting → binary search → dynamic programming — so nothing advanced is ever recommended before its foundations.</li>
+        </ol>
+        <p class="why">Two data structures doing real work: a heap because I only need the top N, and a DAG because prerequisites are a partial order, not a list.</p>
+      </div>
       <ul class="pts">
-        <li><b>Recommendation engine.</b> Tag-proficiency scoring over a user's history, a bounded min-heap for O(M&nbsp;log&nbsp;N) top-N selection rather than a full sort, and a topologically sorted prerequisite graph so advanced topics are never suggested before their foundations.</li>
         <li><b>Async judging over Kafka</b> — a separate worker service consumes submissions and publishes verdicts, with live updates pushed back to the browser.</li>
         <li><b>Spring across the stack:</b> Spring Boot, Spring Data JPA and Hibernate, Spring Security with JWT and OAuth2, MongoDB for problem statements, Redis sorted sets for the leaderboard, and a Spring AI service for progressive hints.</li>
       </ul>
       <div class="chips"><span class="chip">Java&nbsp;21</span><span class="chip">Spring&nbsp;Boot</span><span class="chip">Spring&nbsp;Data&nbsp;JPA</span><span class="chip">Spring&nbsp;Security</span><span class="chip">Kafka</span><span class="chip">PostgreSQL</span><span class="chip">MongoDB</span><span class="chip">Redis</span><span class="chip">Spring&nbsp;AI</span><span class="chip">Docker</span></div>
-      <p style="margin:18px 0 0"><a class="live" href="https://github.com/amkjitu/codearena" target="_blank" rel="noopener">github.com/amkjitu/codearena ↗</a></p>
+      <p style="margin:18px 0 0"><a class="live" href="https://github.com/amkjitu/JJudge" target="_blank" rel="noopener">github.com/amkjitu/JJudge ↗</a></p>
     </article>
 
     <article class="work reveal">
@@ -525,15 +554,15 @@ footer p{margin:0;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
   <div class="wrap">
     <div class="shead reveal"><h2>Stack</h2><span class="tag">What I reach for</span></div>
     <div class="stack reveal">
-      <div class="cell"><h4>Languages</h4><p>PHP · Go · TypeScript · JavaScript · Java · Python · C# · SQL · C/C++</p></div>
-      <div class="cell"><h4>Backend</h4><p>Laravel 10 · Octane (OpenSwoole) · Horizon · Sanctum · REST API design · Composer packages</p></div>
-      <div class="cell"><h4>Java &amp; Spring</h4><p>Spring Boot · Spring MVC · Spring Data JPA · Hibernate · Spring Security (JWT, OAuth2) · Spring AI · Maven · JUnit<br><em>Building in it now — see CodeArena</em></p></div>
-      <div class="cell"><h4>Frontend</h4><p>React 18 · TypeScript · Redux Toolkit &amp; RTK Query · Ant Design · Tailwind · SASS · Bootstrap</p></div>
-      <div class="cell"><h4>Data &amp; storage</h4><p>MongoDB · MySQL · PostgreSQL · Redis · MS-SQL · SQLite — schema design &amp; query optimization</p></div>
-      <div class="cell"><h4>AI &amp; machine learning</h4><p>TensorFlow · scikit-learn · Hugging Face Transformers · YOLO · mT5 · BERT · CNN / LSTM · pandas · NumPy<br><em>Claude Code · ChatGPT · Gemini · Copilot in daily use</em></p></div>
-      <div class="cell"><h4>Python &amp; C#</h4><p>Python · pandas · NumPy · Jupyter · Django REST (foundational) · C# · Windows Forms · LINQ · ASP.NET Core MVC</p></div>
-      <div class="cell"><h4>Systems &amp; hardware</h4><p>Concurrency · offline-first sync · binary network protocols · idempotency &amp; retry design · OS services · installer packaging · Arduino / ESP · serial &amp; I²C · IFTTT</p></div>
-      <div class="cell"><h4>Infra &amp; practice</h4><p>Docker · AWS S3 · GitHub Actions · Git &amp; PR review · PHPUnit · Agile/Scrum · SOLID · Clean Architecture</p></div>
+      <div class="cell"><h4>PHP &amp; Laravel</h4><p>Laravel 10 · Octane (OpenSwoole) · Horizon · Sanctum · Blade · Composer package development · REST API design · PHPUnit</p></div>
+      <div class="cell"><h4>Java &amp; Spring</h4><p>Spring Boot · Spring MVC · Spring Data JPA · Hibernate · Spring Security (JWT, OAuth2) · Spring AI · Maven · JUnit<br><em>Building in it now — see JJudge</em></p></div>
+      <div class="cell"><h4>JavaScript &amp; TypeScript</h4><p>React 18 · TypeScript · ES6+ · Redux Toolkit &amp; RTK Query · React Router · Ant Design · Tailwind · SASS · Bootstrap · HTML5 · CSS3</p></div>
+      <div class="cell"><h4>Python &amp; data</h4><p>Python 3 · pandas · NumPy · Matplotlib · Seaborn · Jupyter · Django REST Framework<br><em>My language for ML, data work and scripting</em></p></div>
+      <div class="cell"><h4>C# &amp; .NET</h4><p>C# — OOP · LINQ · generics · collections · delegates &amp; events · async/await · multithreading · exception handling; Windows Forms · ASP.NET Core MVC · MS-SQL<br><em>Three shipped desktop applications</em></p></div>
+      <div class="cell"><h4>AI &amp; machine learning</h4><p>TensorFlow · scikit-learn · Hugging Face Transformers · YOLO · mT5 · BERT · DenseNet · CNN / LSTM<br><em>Claude Code · ChatGPT · Gemini · Copilot in daily use</em></p></div>
+      <div class="cell"><h4>Go &amp; systems</h4><p>Go · Fyne · concurrency · offline-first sync · binary network protocols · idempotency &amp; retry design · Windows Service / systemd / launchd · MSI &amp; DMG packaging</p></div>
+      <div class="cell"><h4>Hardware &amp; IoT</h4><p>Arduino · ESP · C/C++ · serial &amp; I²C sensor integration · IFTTT automation · fingerprint and biometric devices · ZKTeco / ADMS protocols</p></div>
+      <div class="cell"><h4>Data &amp; infrastructure</h4><p>MongoDB · MySQL · PostgreSQL · Redis · MS-SQL · SQLite · Docker · AWS S3 · GitHub Actions · Git &amp; PR review · Agile/Scrum · SOLID · Clean Architecture</p></div>
     </div>
   </div>
 </section>
@@ -551,10 +580,6 @@ footer p{margin:0;font-family:var(--f-mono);font-size:11.5px;color:var(--dim)}
       <div class="row">
         <div><h4>ICPC Asia Dhaka Regional — Preliminary contestant</h4><p>Five consecutive years. Also BUP Inter-University Programming Contest, 2019.</p></div>
         <span class="when">2018 – 2022</span>
-      </div>
-      <div class="row">
-        <div><h4>Algorithms I've actually shipped</h4><p>Deterministic SHA-1 idempotency keys for exactly-once sync · a retry/backoff state machine with dead-letter handling · binary protocol parsing with framing, checksums and multi-packet reassembly · hash-map de-duplication for concurrent in-flight requests.</p></div>
-        <span class="when">in production</span>
       </div>
     </div>
   </div>
